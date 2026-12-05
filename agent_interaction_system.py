@@ -1,12 +1,10 @@
-from typing import Dict, List
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 app = FastAPI()
 
 # In-memory store for tenant data (use a database in production)
-tenant_data: Dict[str, List[Dict]] = {}
+tenant_data: dict[str, list[dict]] = {}
 
 
 class UserRequest(BaseModel):
@@ -22,10 +20,12 @@ class UserRequest(BaseModel):
         return cleaned
 
 
-def simulate_llm_response(message: str, tenant_context: List[Dict]) -> str:
+def simulate_llm_response(message: str, tenant_context: list[dict]) -> str:
     """Simulate an LLM response based on tenant context."""
     # In a real system, this would call an LLM API with tenant context
-    context_summary = " ".join([f"{item['message']}: {item['response']}" for item in tenant_context])
+    context_summary = " ".join(
+        [f"{item['message']}: {item['response']}" for item in tenant_context]
+    )
     return f"Agent response to '{message}' with context: {context_summary}"
 
 
@@ -60,6 +60,10 @@ async def get_tenant_history(tenant_id: str):
 
 
 if __name__ == "__main__":
+    import os
+
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host=host, port=port)

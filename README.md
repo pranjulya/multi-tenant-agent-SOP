@@ -11,8 +11,7 @@ This project implements a multi-tenant agent system using Python and FastAPI. Th
 - **Extensibility**: Easily adaptable for databases, authentication, and external tool integration, and designed to scale.
 
 ## Prerequisites
-- Python 3.8+
-- Dependencies: `fastapi`, `uvicorn`, `pydantic`
+- Python 3.11+
 - Optional: A tool like `curl`, Postman, or any HTTP client for testing.
 
 ## Installation
@@ -22,16 +21,31 @@ This project implements a multi-tenant agent system using Python and FastAPI. Th
    cd multi-tenant-agent-SOP
    ```
 
-2. **Install Dependencies**:
+2. **Create a virtual environment and install dependencies**:
    ```bash
-   pip install fastapi uvicorn pydantic
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python3 -m pip install -r requirements.txt
    ```
+   On Windows, activate the venv with `.venv\Scripts\activate`.
 
 3. **Run the Server**:
    ```bash
-   python agent_interaction_system.py
+   python3 agent_interaction_system.py
    ```
-   The server will start at `http://localhost:8000`.
+   The server listens on `http://127.0.0.1:8000` by default. Override the bind address with `HOST` and `PORT`:
+   ```bash
+   HOST=127.0.0.1 PORT=8001 python3 agent_interaction_system.py
+   ```
+
+## Tests
+Install the dev dependencies, then run the same checks as CI:
+```bash
+python3 -m pip install -r requirements-dev.txt
+ruff check .
+ruff format --check .
+python3 -m pytest -q
+```
 
 ## Usage
 The system provides two main API endpoints for interacting with the agent and retrieving tenant history.
@@ -92,10 +106,12 @@ The system provides two main API endpoints for interacting with the agent and re
 - **GET /agent/history/{tenant_id}**:
   - Input: `tenant_id` as a path parameter.
   - Output: JSON object with `tenant_id` and `history` (list of interactions).
-  - Behavior: Returns the tenant’s interaction history or a 404 error if the tenant is not found.
+  - Behavior: Returns the tenant’s interaction history, a 422 error if `tenant_id` is blank, or a 404 error if the tenant is not found.
 
 ## Project Structure
 - **agent_interaction_system.py**: Main application file containing the FastAPI server, tenant data store, and agent logic.
+- **test_agent_interaction_system.py**: API tests for tenant isolation and blank-input rejection.
+- **requirements.txt** / **requirements-dev.txt**: Pinned runtime and test/lint dependencies.
 - **tenant_data**: In-memory dictionary storing tenant-specific interaction history (replace with a database in production).
 - **simulate_llm_response**: Placeholder function for generating agent responses (replace with real LLM integration).
 
