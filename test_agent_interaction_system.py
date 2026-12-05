@@ -30,6 +30,15 @@ def test_blank_message_is_rejected():
     assert "tenant1" not in app_module.tenant_data
 
 
+def test_blank_history_tenant_id_is_rejected():
+    client = TestClient(app)
+    for tenant_id in ("   ", "  "):
+        response = client.get(f"/agent/history/{tenant_id}")
+        assert response.status_code == 422, tenant_id
+        assert response.json()["detail"] == "tenant_id must not be blank"
+        assert tenant_id.strip() not in app_module.tenant_data
+
+
 def test_valid_interaction_is_isolated_per_tenant():
     client = TestClient(app)
     first = client.post(
