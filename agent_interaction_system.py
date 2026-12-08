@@ -6,6 +6,9 @@ app = FastAPI()
 # In-memory store for tenant data (use a database in production)
 tenant_data: dict[str, list[dict]] = {}
 
+# Number of most recent user messages included in the simulated context
+MAX_CONTEXT_TURNS = 5
+
 
 class UserRequest(BaseModel):
     tenant_id: str = Field(min_length=1)
@@ -23,8 +26,10 @@ class UserRequest(BaseModel):
 def simulate_llm_response(message: str, tenant_context: list[dict]) -> str:
     """Simulate an LLM response based on tenant context."""
     # In a real system, this would call an LLM API with tenant context
-    context_summary = " ".join(
-        [f"{item['message']}: {item['response']}" for item in tenant_context]
+    # Only the last few user messages are used; prior responses already embed
+    # earlier turns, so including them would make each reply grow exponentially.
+    context_summary = " | ".join(
+        item["message"] for item in tenant_context[-MAX_CONTEXT_TURNS:]
     )
     return f"Agent response to '{message}' with context: {context_summary}"
 
